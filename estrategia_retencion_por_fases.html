@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estrategia de Retención por Fases – CFT San Agustín</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF7;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: #d4d0c8;
+    --accent-blue: #1e3a5f;
+    --accent-warm: #8b4513;
+    --tag-vra: #e8f0e8;
+    --tag-vra-text: #2d5a2d;
+    --tag-new: #fff3e0;
+    --tag-new-text: #8b4513;
+    --tag-new-border: #e0c9a6;
+    --tag-vra-border: #b8d4b8;
+    --tag-vig: #e8e8f0;
+    --tag-vig-text: #4a4a6a;
+    --tag-vig-border: #b8b8d4;
+    --col-aula: #f5f0e8;
+    --col-apoyo: #eef2f7;
+    --phase-1: #5c7a3e;
+    --phase-2a: #c2772e;
+    --phase-2b: #b85c38;
+    --phase-2c: #7a5c8a;
+    --phase-3: #4a6b8a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 40px 24px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 28px;
+    max-width: 800px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .legend-tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 3px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .tag-vra {
+    background: var(--tag-vra);
+    color: var(--tag-vra-text);
+    border: 1px solid var(--tag-vra-border);
+  }
+
+  .tag-new {
+    background: var(--tag-new);
+    color: var(--tag-new-text);
+    border: 1px solid var(--tag-new-border);
+  }
+
+  .tag-vig {
+    background: var(--tag-vig);
+    color: var(--tag-vig-text);
+    border: 1px solid var(--tag-vig-border);
+  }
+
+  .status-ok, .status-q {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 17px;
+    margin-left: 6px;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+  }
+
+  .status-ok {
+    background: #e8f0e8;
+    color: #2d5a2d;
+    border: 1px solid #b8d4b8;
+  }
+
+  .status-q {
+    background: #fff3e0;
+    color: #8b4513;
+    border: 1px solid #e0c9a6;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+
+  thead th {
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 2px solid var(--accent-blue);
+    color: var(--accent-blue);
+    vertical-align: bottom;
+  }
+
+  thead th:first-child {
+    width: 200px;
+    background: var(--accent-blue);
+    color: white;
+  }
+
+  thead th:nth-child(2) {
+    background: var(--col-aula);
+    border-bottom-color: var(--accent-warm);
+    color: var(--accent-warm);
+  }
+
+  thead th:nth-child(3) {
+    background: var(--col-apoyo);
+  }
+
+  thead th .col-desc {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 0.72rem;
+    color: inherit;
+    opacity: 0.75;
+    margin-top: 3px;
+  }
+
+  tbody td {
+    padding: 16px 18px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody td:first-child {
+    font-family: 'Source Serif 4', serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    border-right: 3px solid var(--border);
+    position: relative;
+  }
+
+  tbody td:nth-child(2) {
+    background: rgba(245, 240, 232, 0.35);
+    border-right: 1px solid var(--border);
+  }
+
+  tbody td:nth-child(3) {
+    background: rgba(238, 242, 247, 0.35);
+  }
+
+  .phase-label {
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: -0.01em;
+  }
+
+  .phase-period {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .phase-bar {
+    display: block;
+    width: 36px;
+    height: 3px;
+    margin-top: 8px;
+    border-radius: 2px;
+  }
+
+  .p1 .phase-bar { background: var(--phase-1); }
+  .p2a .phase-bar { background: var(--phase-2a); }
+  .p2b .phase-bar { background: var(--phase-2b); }
+  .p2c .phase-bar { background: var(--phase-2c); }
+  .p3 .phase-bar { background: var(--phase-3); }
+
+  .p1 .phase-label { color: var(--phase-1); }
+  .p2a .phase-label { color: var(--phase-2a); }
+  .p2b .phase-label { color: var(--phase-2b); }
+  .p2c .phase-label { color: var(--phase-2c); }
+  .p3 .phase-label { color: var(--phase-3); }
+
+  .action-item {
+    margin-bottom: 12px;
+    padding-left: 0;
+  }
+
+  .action-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .action-title {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .action-desc {
+    font-size: 0.76rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .action-tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    margin-left: 6px;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+  }
+
+  .gap-note {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: #fff8f0;
+    border-left: 3px solid var(--accent-warm);
+    font-size: 0.73rem;
+    color: var(--accent-warm);
+    line-height: 1.5;
+  }
+
+  .no-action {
+    font-size: 0.76rem;
+    color: #aaa;
+    font-style: italic;
+  }
+
+  .footer-note {
+    margin-top: 20px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 900px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 768px) {
+    table, thead, tbody, th, td, tr {
+      display: block;
+    }
+    thead { display: none; }
+    tbody td {
+      padding: 12px 16px;
+      border-right: none !important;
+    }
+    tbody td:first-child {
+      background: var(--accent-blue);
+      color: white;
+      border-right: none;
+    }
+    tbody td:first-child .phase-period,
+    tbody td:first-child .phase-label {
+      color: white;
+    }
+    tbody td:nth-child(2)::before {
+      content: "Dentro del Aula";
+      display: block;
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: var(--accent-warm);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    tbody td:nth-child(3)::before {
+      content: "Apoyo Fuera del Aula";
+      display: block;
+      font-weight: 700;
+      font-size: 0.75rem;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    tbody tr {
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Estrategia Integral de Retención por Fases</h1>
+  <p class="subtitle">Articulación entre intervenciones dentro del aula (gestión docente) y fuera del aula (sistema de acompañamiento). CFT San Agustín – Plan 2026-2030.</p>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-tag tag-vig">PRÁCTICA VIGENTE</span> Acciones que la institución ya realiza</div>
+    <div class="legend-item"><span class="legend-tag tag-vra">PROPUESTA VRA</span> Acciones nuevas propuestas por la Vicerrectoría Académica</div>
+    <div class="legend-item"><span class="legend-tag tag-new">RECOMENDACIÓN</span> Acciones sugeridas por la asesoría</div>
+    <div class="legend-item"><span class="status-ok">✓</span> Propuesta VRA incorporada</div>
+    <div class="legend-item"><span class="status-q">?</span> Propuesta VRA con observación (ver detalle abajo)</div>
+  </div>
+
+  <p style="font-size:0.85rem; line-height:1.7; color:var(--text); margin-bottom:24px; max-width:1100px;">
+    <strong style="color:var(--accent-blue);">Orientación de la estrategia:</strong> La evidencia internacional y la literatura especializada en retención estudiantil — en particular el trabajo de Vincent Tinto y los programas de rediseño de módulos iniciales de alta reprobación — coinciden en que las intervenciones más efectivas son aquellas que actúan dentro del aula: sobre el diseño del curso, la práctica pedagógica y la evaluación. Las acciones de acompañamiento y contacto fuera del aula son necesarias como complemento, pero su efectividad depende de que exista una oferta académica sólida a la cual derivar al estudiante. Esta tabla se estructura bajo ese principio: primero resolver dentro del aula, luego activar apoyos fuera de ella.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Fase</th>
+        <th>Dentro del Aula<span class="col-desc">Gestión docente, diseño curricular, evaluación</span></th>
+        <th>Apoyo Fuera del Aula<span class="col-desc">Contacto, acompañamiento, soporte institucional</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- FASE 1 -->
+      <tr>
+        <td class="p1">
+          <span class="phase-label">Fase 1</span>
+          <span class="phase-period">Activación de Matrícula</span>
+          <span class="phase-period">Oct – Mar</span>
+          <span class="phase-bar"></span>
+        </td>
+        <td>
+          <div class="action-item">
+            <div class="action-title">Diagnóstico académico de ingreso <span class="action-tag tag-vig">PRÁCTICA VIGENTE</span></div>
+            <div class="action-desc">Prueba diagnóstica aplicada a estudiantes nuevos para identificar brechas.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Nivelación académica <span class="action-tag tag-vig">PRÁCTICA VIGENTE</span></div>
+            <div class="action-desc">Proceso de nivelación previo al inicio de clases. Hoy solo el 46,5% lo completa.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">R1. Que el docente reciba el perfil de sus estudiantes antes de la primera clase <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Generar un reporte por sección a partir del diagnóstico de ingreso y la encuesta de caracterización (nivel académico, contexto laboral, años fuera del sistema educativo) y entregarlo al docente antes del inicio de clases, especialmente en jornada vespertina.</div>
+          </div>
+        </td>
+        <td>
+          <div class="action-item">
+            <div class="action-title">Contacto inicial post-matrícula (5 días) <span class="action-tag tag-vra">PROPUESTA VRA</span><span class="status-q">?</span></div>
+            <div class="action-desc">Primer contacto con estudiante nuevo para activar vínculo institucional.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Encuesta de caracterización <span class="action-tag tag-vig">PRÁCTICA VIGENTE</span></div>
+            <div class="action-desc">Levantamiento de información socioeconómica y de contexto.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Entrevista con Jefe de Carrera <span class="action-tag tag-vig">PRÁCTICA VIGENTE</span></div>
+            <div class="action-desc">Entrevista inicial para establecer expectativas y detectar riesgos.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Derivación a profesionales de apoyo <span class="action-tag tag-vig">PRÁCTICA VIGENTE</span></div>
+            <div class="action-desc">Tutores académicos, tutores de inclusión, psicólogos según necesidad detectada.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Seguimiento de hitos de activación <span class="action-tag tag-vig">PRÁCTICA VIGENTE</span></div>
+            <div class="action-desc">Monitoreo del avance en encuesta, entrevista, diagnóstico y nivelación.</div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- FASE 2a -->
+      <tr>
+        <td class="p2a">
+          <span class="phase-label">Fase 2a</span>
+          <span class="phase-period">Primeras Semanas</span>
+          <span class="phase-period">Mar (sem 1-3)</span>
+          <span class="phase-bar"></span>
+        </td>
+        <td>
+          <div class="action-item">
+            <div class="action-title">R1. Primera sesión dedicada a integración grupal y diagnóstico del módulo <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Definir como estándar institucional que la primera clase incluya una actividad de conocimiento entre estudiantes (grupos asignados, no autoseleccionados) y una evaluación diagnóstica rápida propia del módulo que le permita al docente calibrar el nivel real de su sección.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">R2. Retroalimentación formativa y evaluaciones de bajo riesgo antes de la primera calificación <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Que el estudiante reciba al menos una instancia de retroalimentación (sin nota) y una evaluación de bajo riesgo durante las primeras semanas, con criterios de evaluación transparentes. La primera señal que reciba no debería ser una calificación sumativa.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Adaptación del ritmo para jornada vespertina <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Revisar si la carga de las primeras semanas en vespertino es compatible con el perfil del estudiante trabajador. La deserción vespertina es sistemáticamente mayor en todas las sedes.</div>
+          </div>
+        </td>
+        <td>
+          <div class="action-item">
+            <div class="action-title">Contacto previo intencionado al inicio de clases <span class="action-tag tag-vra">PROPUESTA VRA</span><span class="status-ok">✓</span></div>
+            <div class="action-desc">Comunicación con estudiantes antes del primer día de clases.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Detección de inasistencia temprana (SLA 24-48h) <span class="action-tag tag-vra">PROPUESTA VRA</span><span class="status-q">?</span></div>
+            <div class="action-desc">Activación inmediata de contacto ante señales de inasistencia en la primera semana.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Jornada de inducción <span class="action-tag tag-vig">PRÁCTICA VIGENTE</span></div>
+            <div class="action-desc">Instancia de bienvenida e integración institucional.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Unidad de Vida Estudiantil <span class="action-tag tag-vig">PRÁCTICA VIGENTE</span></div>
+            <div class="action-desc">Acompañamiento, inclusión, salud mental, ocio y recreación.</div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- FASE 2b -->
+      <tr>
+        <td class="p2b">
+          <span class="phase-label">Fase 2b</span>
+          <span class="phase-period">Primera Evaluación</span>
+          <span class="phase-period">Abr – May</span>
+          <span class="phase-bar"></span>
+        </td>
+        <td>
+          <div class="action-item">
+            <div class="action-title">R3. Revisión inmediata del curso ante reprobación masiva <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Si un módulo presenta reprobación por sobre un umbral crítico (por definir) en la primera evaluación, activar revisión del instrumento evaluativo y de la estrategia de enseñanza. Incluye verificar si los resultados varían entre docentes (problema pedagógico) o son uniformes (problema de diseño). No esperar a fin de semestre.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">R4. Mecanismos institucionales de flexibilidad evaluativa <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Múltiples instancias evaluativas conservando la mejor calificación, evaluaciones recuperativas y formatos alternativos de demostración de competencia (proyectos, portafolios, evaluaciones prácticas). Definidos institucionalmente por la Dirección de Docencia como repertorio disponible para todos los módulos.</div>
+          </div>
+        </td>
+        <td>
+          <div class="action-item">
+            <div class="action-title">Monitoreo de resultados de primera evaluación <span class="action-tag tag-vra">PROPUESTA VRA</span><span class="status-ok">✓</span></div>
+            <div class="action-desc">Seguimiento del promedio y participación en evaluaciones como indicador de riesgo.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Contacto diferenciado por nivel de riesgo <span class="action-tag tag-vra">PROPUESTA VRA</span><span class="status-q">?</span></div>
+            <div class="action-desc">Alto riesgo: contacto directo intensivo. Riesgo medio: modelo mixto. Bajo riesgo: gestión automatizada.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">R5. Protocolo de respuesta ante reprobación <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Que los planes de recuperación sean específicos al módulo reprobado y constituyan la oferta concreta que el sistema de permanencia le hace al estudiante cuando lo contacta: derivación a mecanismos de flexibilidad evaluativa, ajuste de carga, o apoyo focalizado. Hoy el contacto no tiene respuesta académica asociada.</div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- FASE 2c -->
+      <tr>
+        <td class="p2c">
+          <span class="phase-label">Fase 2c</span>
+          <span class="phase-period">Resto del Semestre</span>
+          <span class="phase-period">May – Jul</span>
+          <span class="phase-bar"></span>
+        </td>
+        <td>
+          <div class="action-item">
+            <div class="action-title">R5. Planes de recuperación específicos al módulo <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Planes acordados entre docente, jefe de carrera y estudiante, aplicando los mecanismos de flexibilidad evaluativa (R4) y con seguimiento de cumplimiento. Esto es lo que conecta la gestión del aula con el sistema de permanencia.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Seguimiento y estandarización de la flexibilización académica <span class="action-tag tag-vra">PROPUESTA VRA</span> <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Registro y tipificación de flexibilizaciones académicas aplicadas. La VRA identifica que hoy los registros son dispersos. La asesoría coincide y recomienda además que los mecanismos de flexibilidad (R4) se definan institucionalmente como repertorio estandarizado, no como decisiones discrecionales de cada docente.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Revisión de prerrequisitos <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Evaluar si los prerrequisitos de las mallas están generando bloqueos innecesarios en la progresión académica. La VRA lo propone para TTO pero no lo conecta con retención.</div>
+          </div>
+        </td>
+        <td>
+          <div class="action-item">
+            <div class="action-title">Monitoreo continuo de indicadores <span class="action-tag tag-vra">PROPUESTA VRA</span><span class="status-ok">✓</span></div>
+            <div class="action-desc">Asistencia, evaluaciones, participación. Foco en ventanas críticas.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Seguimiento CRM y derivaciones <span class="action-tag tag-vra">PROPUESTA VRA</span><span class="status-q">?</span></div>
+            <div class="action-desc">Registro, actualización y coordinación con Jefatura de Carrera y unidades de apoyo.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">R6. Alertas del CRM hacia Docencia y comunidades de práctica docente <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Que el CRM genere alertas hacia la Dirección de Docencia cuando un módulo concentra deserción o reprobación, y que los docentes con buenos resultados compartan prácticas con los de módulos críticos en espacios de trabajo colaborativo.</div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- FASE 3 -->
+      <tr>
+        <td class="p3">
+          <span class="phase-label">Fase 3</span>
+          <span class="phase-period">Consolidación</span>
+          <span class="phase-period">2° semestre y renovación</span>
+          <span class="phase-bar"></span>
+        </td>
+        <td>
+          <div class="action-item">
+            <div class="action-title">R3. Ningún módulo con reprobación masiva llega igual a la cohorte siguiente <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Análisis de resultados por módulo al cierre del semestre. Los módulos que produjeron reprobación masiva deben rediseñarse para la cohorte siguiente. Sin este cierre analítico, el ciclo se repite sin aprendizaje institucional.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">R6. Comunidades de práctica docente <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Espacios donde docentes de módulos con buenos resultados compartan estrategias con los de módulos críticos. Más efectivo y menos costoso que la capacitación genérica descendente.</div>
+          </div>
+        </td>
+        <td>
+          <div class="action-item">
+            <div class="action-title">Seguimiento de permanencia <span class="action-tag tag-vra">PROPUESTA VRA</span><span class="status-q">?</span></div>
+            <div class="action-desc">Prevención de deserción tardía y monitoreo en el sistema de retención.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Aseguramiento de renovación de matrícula <span class="action-tag tag-vra">PROPUESTA VRA</span><span class="status-q">?</span></div>
+            <div class="action-desc">Gestión orientada a la permanencia en segundo año.</div>
+          </div>
+          <div class="action-item">
+            <div class="action-title">Evaluación del modelo de permanencia <span class="action-tag tag-new">RECOMENDACIÓN</span></div>
+            <div class="action-desc">Comparación con cohortes anteriores controlando por variables observables. Sin esto, no hay forma de saber si la inversión está funcionando.</div>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="footer-note">
+    <strong>Nota sobre el modelo de implementación:</strong> Se recomienda evaluar alternativas de implementación que permitan no internalizar la totalidad de la propuesta como costo fijo, especialmente en la operación de contacto y la plataforma tecnológica. Un esquema híbrido — con gobernanza y análisis internos, y operación parcialmente externalizada — reduciría la exposición financiera de la institución y permitiría condicionar la continuidad del servicio a resultados verificables.
+  </p>
+
+  <div style="margin-top:28px;">
+    <h2 style="font-family: 'Source Serif 4', serif; font-size:1.1rem; font-weight:700; color:var(--accent-blue); margin-bottom:12px;">Observaciones sobre iniciativas propuestas por la VRA</h2>
+    <table style="width:100%; border-collapse:collapse; background:white; box-shadow:0 1px 4px rgba(0,0,0,0.06); border:1px solid var(--border);">
+      <thead>
+        <tr>
+          <th style="font-family:'Source Serif 4',serif; font-size:0.82rem; font-weight:700; padding:12px 18px; text-align:left; border-bottom:2px solid var(--border); color:var(--accent-blue); width:220px;">Iniciativa</th>
+          <th style="font-family:'Source Serif 4',serif; font-size:0.82rem; font-weight:700; padding:12px 18px; text-align:left; border-bottom:2px solid var(--border); color:var(--accent-blue); width:130px;">Evaluación</th>
+          <th style="font-family:'Source Serif 4',serif; font-size:0.82rem; font-weight:700; padding:12px 18px; text-align:left; border-bottom:2px solid var(--border); color:var(--accent-blue);">Justificación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.82rem;">
+            <div style="font-weight:600;">Ayudantías en módulos críticos</div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Fase 2b · Dentro del Aula</div>
+            <div style="font-size:0.72rem; color:var(--muted);">Impacto VRA: 4 · Esfuerzo VRA: 3</div>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem;">
+            <span style="display:inline-block; padding:2px 10px; border-radius:3px; font-size:0.72rem; font-weight:600; background:#fce4e4; color:#8b2020; border:1px solid #e0b0b0;">SE SUGIERE NO CONSIDERAR</span>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem; line-height:1.6; color:var(--text);">
+            Si un módulo presenta resultados deficientes de manera sostenida, la respuesta institucional debe ser revisar qué ocurre dentro del curso — su diseño, su evaluación, su práctica pedagógica — antes de invertir en recursos compensatorios fuera de él. La ayudantía asume que el diseño del módulo es correcto y que el estudiante necesita más tiempo de exposición, lo cual no está demostrado. Además, genera un riesgo de naturalización del problema: si la ayudantía compensa los resultados, desaparece la urgencia de intervenir el curso, y la institución termina financiando un recurso recurrente para compensar un defecto de diseño que nunca se corrige. Las recomendaciones R3 y R4 abordan el problema desde la causa.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.82rem;">
+            <div style="font-weight:600;">Plan de carreras críticas</div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Fase 2c · Dentro del Aula</div>
+            <div style="font-size:0.72rem; color:var(--muted);">Impacto VRA: 4 · Esfuerzo VRA: 4</div>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem;">
+            <span style="display:inline-block; padding:2px 10px; border-radius:3px; font-size:0.72rem; font-weight:600; background:#fff3e0; color:#8b4513; border:1px solid #e0c9a6;">REQUIERE PRECISIÓN</span>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem; line-height:1.6; color:var(--text);">
+            La iniciativa es correcta como principio de priorización — concentrar recursos donde el problema es mayor — pero tal como está formulada es una declaración de intención, no una acción. No especifica qué hace concretamente la Dirección de Docencia con las carreras priorizadas: ¿revisa módulos? ¿interviene docentes? ¿modifica mallas? Sin definición operativa, la calificación de impacto 4 no es verificable. Se recomienda que la VRA precise el contenido de la intervención, articulándola con las recomendaciones R3 (revisión de módulos críticos), R5 (planes de recuperación específicos) y R6 (comunidades de práctica docente), que dan contenido concreto a lo que este plan debería hacer.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 18px; vertical-align:top; font-size:0.82rem;">
+            <div style="font-weight:600;">Plan de formación docente</div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Fase 3 · Dentro del Aula</div>
+            <div style="font-size:0.72rem; color:var(--muted);">Impacto VRA: 3 · Esfuerzo VRA: 4</div>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; font-size:0.8rem;">
+            <span style="display:inline-block; padding:2px 10px; border-radius:3px; font-size:0.72rem; font-weight:600; background:#e8e8f0; color:#4a4a6a; border:1px solid #b8b8d4;">RECOGIDA EN R6</span>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; font-size:0.8rem; line-height:1.6; color:var(--text);">
+            La propia VRA califica esta iniciativa con el menor impacto de todas las propuestas para retención (3/5) y un esfuerzo alto (4/5). La evidencia internacional confirma que los programas de formación docente genéricos y voluntarios tienen impacto limitado en retención. Lo que demuestra mayor efectividad son las comunidades de práctica entre pares, donde docentes con buenos resultados comparten estrategias con los de módulos críticos. La recomendación R6 recoge el objetivo de esta iniciativa — mejorar la práctica docente — pero con un enfoque focalizado (en módulos y docentes donde el problema se concentra) y un formato más efectivo (aprendizaje entre pares, no capacitación descendente).
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.82rem;">
+            <div style="font-weight:600;">Contacto inicial post-matrícula (5 días)</div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Fase 1 · Fuera del Aula</div>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem;">
+            <span style="display:inline-block; padding:2px 10px; border-radius:3px; font-size:0.72rem; font-weight:600; background:#fff3e0; color:#8b4513; border:1px solid #e0c9a6;">PROPORCIONALIDAD</span>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem; line-height:1.6; color:var(--text);">
+            Los datos del informe de hallazgos muestran que entre octubre y febrero los tiempos de contacto ya son razonables (2-7 días) con el equipo actual. El sistema colapsa recién en marzo cuando empiezan las clases. La propuesta dimensiona cuatro consejeros a jornada completa ($43,2M anuales) para cubrir todo el año, pero la fase donde el contacto ya funciona no justifica ese nivel de recurso permanente. Una automatización del primer contacto por mensajería podría cubrir esta fase a una fracción del costo.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.82rem;">
+            <div style="font-weight:600;">Detección de inasistencia temprana (SLA 24-48h)</div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Fase 2a · Fuera del Aula</div>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem;">
+            <span style="display:inline-block; padding:2px 10px; border-radius:3px; font-size:0.72rem; font-weight:600; background:#fff3e0; color:#8b4513; border:1px solid #e0c9a6;">FACTIBILIDAD</span>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem; line-height:1.6; color:var(--text);">
+            El objetivo es correcto y de alto valor si se cumple. Pero en 2025 el delay de contacto pasó de 3 días en febrero a 41 días en abril. La propuesta no explica por qué el equipo nuevo lograría lo que el actual no logra. Si el cuello de botella es el registro tardío en CRM por parte de las Jefaturas de Carrera, agregar consejeros no resuelve el problema de la fuente del dato. Además, si se fortalecen las acciones dentro del aula (R1 a R4), la cantidad de estudiantes que requieran este contacto debería reducirse.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.82rem;">
+            <div style="font-weight:600;">Contacto diferenciado por nivel de riesgo</div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Fase 2b · Fuera del Aula</div>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem;">
+            <span style="display:inline-block; padding:2px 10px; border-radius:3px; font-size:0.72rem; font-weight:600; background:#fff3e0; color:#8b4513; border:1px solid #e0c9a6;">REQUIERE AJUSTE</span>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem; line-height:1.6; color:var(--text);">
+            La lógica de diferenciar intensidad de contacto según nivel de riesgo es correcta. Lo que falta es diferenciar el tipo de respuesta según la causa del riesgo. Un estudiante que reprobó necesita una respuesta académica concreta (R5); uno con problemas económicos necesita orientación financiera; uno que dejó de asistir sin motivo registrado necesita un contacto distinto al que ya reprobó. Sin esta diferenciación, el contacto es genérico independientemente de la causa.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.82rem;">
+            <div style="font-weight:600;">Seguimiento CRM y derivaciones</div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Fase 2c · Fuera del Aula</div>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem;">
+            <span style="display:inline-block; padding:2px 10px; border-radius:3px; font-size:0.72rem; font-weight:600; background:#fff3e0; color:#8b4513; border:1px solid #e0c9a6;">DIMENSIONAMIENTO</span>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; border-bottom:1px solid var(--border); font-size:0.8rem; line-height:1.6; color:var(--text);">
+            El CRM es útil como herramienta de soporte, pero la propuesta lo posiciona como la columna vertebral del modelo con una inversión de $30M (licenciamiento, automatización y modelo de riesgo). Si la estrategia central pasa a ser lo que ocurre dentro del aula, el CRM cumple un rol de apoyo, no de centro. Su dimensionamiento debería ser proporcional a ese rol. El uso más estratégico del CRM es la alerta inversa hacia Docencia (R6), no solo el seguimiento de estudiantes individuales.
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:14px 18px; vertical-align:top; font-size:0.82rem;">
+            <div style="font-weight:600;">Seguimiento de permanencia y renovación de matrícula</div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">Fase 3 · Fuera del Aula</div>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; font-size:0.8rem;">
+            <span style="display:inline-block; padding:2px 10px; border-radius:3px; font-size:0.72rem; font-weight:600; background:#fff3e0; color:#8b4513; border:1px solid #e0c9a6;">REDIMENSIONAR</span>
+          </td>
+          <td style="padding:14px 18px; vertical-align:top; font-size:0.8rem; line-height:1.6; color:var(--text);">
+            La propia propuesta reconoce que la Fase 3 es de baja intensidad y menor retorno marginal. Con las acciones dentro del aula fortalecidas, un estudiante que aprobó sus módulos tiene una probabilidad naturalmente mayor de renovar matrícula. Un recordatorio automatizado y una gestión administrativa de renovación serían suficientes. No requiere consejeros dedicados ni intervención de permanencia de la misma intensidad que las fases anteriores.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
